@@ -287,7 +287,7 @@
         var ok = false;
         try {
           var c = document.createElement("canvas");
-          var opts = { failIfMajorPerformanceCaveat: true };
+          var opts = {};
           var gl = c.getContext("webgl2", opts) || c.getContext("webgl", opts);
           ok = !!gl;
           if (gl) {
