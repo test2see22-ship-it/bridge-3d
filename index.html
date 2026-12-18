@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>پل عابر پیاده مدرن — مدل سه‌بعدی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      .x-title { padding-top: 8px; }
+      .x-title h1 { font: var(--type-title); margin: 0; }
+      .x-title p { font: var(--type-label); color: var(--text-secondary); margin: 6px 0 0; }
+
+      .x-viewer { display: grid; gap: 12px; }
+      .x-viewer model-viewer {
+        display: block;
+        width: 100%;
+        height: 70vh;
+        min-height: 360px;
+        max-height: 760px;
+        border-radius: var(--r-xl);
+        background: var(--fill-tertiary);
+        border: 1px solid var(--stroke-secondary);
+        overflow: hidden;
+        --poster-color: transparent;
+      }
+      .x-progress {
+        position: absolute;
+        inset-inline: 24px;
+        top: 16px;
+        height: 4px;
+        border-radius: var(--r-pill);
+        background: var(--stroke-secondary);
+        overflow: hidden;
+        transition: opacity var(--dur-quick) var(--ease-out);
+      }
+      .x-progress span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--fill-primary);
+        border-radius: inherit;
+        transition: width var(--dur-quick) var(--ease-out);
+      }
+      .x-progress.is-done { opacity: 0; }
+      .x-ar {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--tap);
+        padding: 0 20px;
+        border: 0;
+        border-radius: var(--r-pill);
+        background: var(--fill-primary);
+        color: var(--text-primary-on);
+        font: var(--type-label);
+        font-weight: var(--weight-medium);
+        white-space: nowrap;
+        box-shadow: var(--hark-shadow);
+        cursor: pointer;
+      }
+      .x-fallback { margin: 0; }
+      .x-fallback img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-xl); background: var(--fill-tertiary); }
+      .x-fallback figcaption { font: var(--type-small); color: var(--text-secondary); padding: 8px 4px 0; text-align: center; }
+      .x-hint { font: var(--type-small); color: var(--text-secondary); margin: 0; text-align: center; }
+      .x-views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .x-views button {
+        min-height: var(--tap);
+        padding: 0 6px;
+        border-radius: var(--r-s);
+        border: 1px solid var(--stroke-primary);
+        background: var(--fill-primary-on);
+        color: var(--text-primary);
+        font: var(--type-tag);
+        cursor: pointer;
+      }
+      .x-views button[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+
+      .x-gallery { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 600px) { .x-gallery { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 960px) { .x-gallery { grid-template-columns: repeat(3, 1fr); } }
+      .x-shot { margin: 0; }
+      .x-shot button, .x-sheet button {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: zoom-in;
+        border-radius: var(--r-l);
+        overflow: hidden;
+      }
+      .x-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+      .x-shot figcaption, .x-sheet figcaption { font: var(--type-small); color: var(--text-secondary); padding: 8px 4px 0; }
+      .x-sheet { margin: 0; }
+      .x-sheet button { border: 1px solid var(--stroke-secondary); background: var(--fill-primary-on); }
+      .x-sheet img { display: block; width: 100%; height: auto; }
+
+      .x-lightbox {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: rgba(0, 0, 0, 0.92);
+      }
+      .x-lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+      .x-lightbox__inner { display: grid; place-items: center; width: 100%; height: 100%; padding: 56px 8px 16px; box-sizing: border-box; overflow: auto; }
+      .x-lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-s); touch-action: pinch-zoom; }
+      .x-lightbox__close {
+        position: absolute;
+        top: 8px;
+        inset-inline-end: 8px;
+        width: var(--tap);
+        height: var(--tap);
+        border-radius: var(--r-pill);
+        border: 0;
+        background: var(--mat-regular);
+        color: var(--text-primary);
+        font: var(--type-heading);
+        line-height: 1;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="section x-viewer" id="model" data-nav="مدل سه‌بعدی">
+          <div class="x-title">
+            <h1>پل عابر پیاده مدرن — مدل سه‌بعدی</h1>
+            <p>طرح پیشنهادی برای بررسی مسئولان شهرداری</p>
+          </div>
+          <model-viewer
+            id="bridge"
+            src="bridge.glb"
+            camera-controls
+            touch-action="pan-y"
+            auto-rotate
+            auto-rotate-delay="3000"
+            shadow-intensity="1"
+            exposure="1"
+            environment-image="neutral"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            camera-orbit="35deg 70deg auto"
+            poster="isometric.jpg"
+            interaction-prompt="auto"
+            alt="مدل سه‌بعدی پل عابر پیاده"
+          >
+            <div class="x-progress" slot="progress-bar" id="progress" role="progressbar" aria-label="در حال بارگذاری مدل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+            <button class="x-ar" slot="ar-button">مشاهده در محیط واقعی (AR)</button>
+          </model-viewer>
+          <figure class="x-fallback" id="fallback" hidden>
+            <img src="isometric.jpg" alt="نمای ایزومتریک پل عابر پیاده" />
+            <figcaption>این مرورگر نمایش سه‌بعدی را پشتیبانی نمی‌کند؛ نمای ایزومتریک مدل.</figcaption>
+          </figure>
+          <p class="x-hint">با یک انگشت بچرخانید، با دو انگشت بزرگنمایی کنید.</p>
+          <div class="x-views" role="group" aria-label="زاویهٔ دید">
+            <button type="button" data-orbit="0deg 85deg auto" aria-pressed="false">نمای روبرو</button>
+            <button type="button" data-orbit="90deg 85deg auto" aria-pressed="false">نمای کنار</button>
+            <button type="button" data-orbit="0deg 0deg auto" aria-pressed="false">نمای بالا</button>
+            <button type="button" data-orbit="35deg 70deg auto" aria-pressed="true">سه‌بعدی</button>
+          </div>
+        </section>
+
+        <section class="section" id="specs" data-nav="مشخصات">
+          <div class="head">
+            <p class="head__eyebrow">مشخصات اصلی</p>
+            <h2>دهانهٔ ۲۲ متری، ۶ متر بالاتر از خیابان.</h2>
+          </div>
+          <section class="stats">
+            <div class="stat"><span class="stat__fig">۲۲ م</span><span class="stat__label">طول دهانه</span></div>
+            <div class="stat"><span class="stat__fig">۴٫۵ م</span><span class="stat__label">عرض مسیر عبور</span></div>
+            <div class="stat"><span class="stat__fig">۶ م</span><span class="stat__label">ارتفاع عرشه از سطح خیابان</span></div>
+            <div class="stat"><span class="stat__fig">۸٫۵ م</span><span class="stat__label">ارتفاع رأس قوس</span></div>
+            <div class="stat"><span class="stat__fig">۲٫۴ م</span><span class="stat__label">عرض پله</span></div>
+            <div class="stat"><span class="stat__fig">۲</span><span class="stat__label">آسانسور شیشه‌ای ۲٫۲×۲٫۲ متر</span></div>
+          </section>
+        </section>
+
+        <section class="section" id="design" data-nav="طراحی">
+          <div class="head">
+            <p class="head__eyebrow">ویژگی‌های طراحی</p>
+            <h2>دسترسی برای همه، نور گرم در شب.</h2>
+          </div>
+          <div class="cards">
+            <div>
+              <h3>دسترسی</h3>
+              <ul>
+                <li>دو برج آسانسور شیشه‌ای برای دسترسی معلولان و سالمندان</li>
+                <li>پله‌های عریض با پاگرد میانی</li>
+                <li>کف سنگی ضدلغزش</li>
+              </ul>
+            </div>
+            <div>
+              <h3>نور و شیشه</h3>
+              <ul>
+                <li>قوس‌های نورانی با LED گرم مخفی</li>
+                <li>نرده و بدنهٔ شیشه‌ای سکوریت</li>
+              </ul>
+            </div>
+            <div>
+              <h3>سازه و فضای سبز</h3>
+              <ul>
+                <li>سازهٔ فولادی و بتنی با روکش فلزی شامپاینی</li>
+                <li>گلدان‌ها و فضای سبز تزئینی روی پل</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="renders" data-nav="تصاویر">
+          <div class="head">
+            <p class="head__eyebrow">تصاویر رندر</p>
+            <h2>پل در روز، شب و از نزدیک.</h2>
+            <p class="head__sub">برای بزرگنمایی روی هر تصویر بزنید.</p>
+          </div>
+          <div class="x-gallery">
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: نمای روز از خیابان"><img src="day_front.jpg" alt="نمای روز پل از سطح خیابان" /></button>
+              <figcaption>نمای روز از خیابان</figcaption>
+            </figure>
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: نمای شب با نورپردازی"><img src="night_front.jpg" alt="نمای شب پل با قوس‌های نورانی" loading="lazy" /></button>
+              <figcaption>نمای شب با نورپردازی</figcaption>
+            </figure>
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: نمای هوایی"><img src="day_3q.jpg" alt="نمای هوایی پل" loading="lazy" /></button>
+              <figcaption>نمای هوایی</figcaption>
+            </figure>
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: جزئیات قوس و برج آسانسور"><img src="detail_arch.jpg" alt="جزئیات قوس و برج آسانسور" loading="lazy" /></button>
+              <figcaption>جزئیات قوس و برج آسانسور</figcaption>
+            </figure>
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: پله و آسانسور"><img src="detail_stair.jpg" alt="پله و آسانسور پل" loading="lazy" /></button>
+              <figcaption>پله و آسانسور</figcaption>
+            </figure>
+            <figure class="x-shot">
+              <button type="button" aria-label="بزرگنمایی: روی عرشهٔ پل"><img src="detail_deck.jpg" alt="روی عرشهٔ پل" loading="lazy" /></button>
+              <figcaption>روی عرشهٔ پل</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="drawings" data-nav="نقشه‌ها">
+          <div class="head">
+            <p class="head__eyebrow">نقشه‌های فنی</p>
+            <h2>شش نمای فنی پل در یک برگه.</h2>
+          </div>
+          <figure class="x-sheet">
+            <button type="button" aria-label="بزرگنمایی: شش نمای فنی"><img src="00_Technical_Sheet_6_Views.jpg" alt="برگهٔ فنی با شش نمای ارتوگرافیک پل" loading="lazy" /></button>
+            <figcaption>شش نمای فنی: روبرو، پشت، چپ، راست، بالا، پایین</figcaption>
+          </figure>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>طرح مفهومی؛ ابعاد نهایی پس از محاسبات سازه‌ای تأیید می‌شود.</p>
+        <nav aria-label="بازگشت به بخش‌ها" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"
+          ><span class="hark-mark"></span><span>built by hark</span></a
+        >
+      </footer>
+    </div>
+
+    <dialog class="x-lightbox" id="lightbox" aria-label="تصویر بزرگ">
+      <button type="button" class="x-lightbox__close" aria-label="بستن">×</button>
+      <div class="x-lightbox__inner" id="lightbox-stage"></div>
+    </dialog>
+
+    <script>
+      (function () {
+        var ok = false;
+        try {
+          var c = document.createElement("canvas");
+          var opts = { failIfMajorPerformanceCaveat: true };
+          var gl = c.getContext("webgl2", opts) || c.getContext("webgl", opts);
+          ok = !!gl;
+          if (gl) {
+            var lose = gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+          }
+        } catch (e) { ok = false; }
+        if (!ok) {
+          var mv = document.getElementById("bridge");
+          if (mv) mv.remove();
+          document.getElementById("fallback").hidden = false;
+          document.querySelectorAll(".x-hint, .x-views").forEach(function (el) { el.hidden = true; el.style.display = "none"; });
+        } else {
+          document.getElementById("fallback").remove();
+        }
+      })();
+    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer-umd.min.js"></script>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var mv = document.getElementById("bridge");
+        var bar = document.getElementById("progress");
+        if (mv) mv.addEventListener("progress", function (e) {
+          var p = Math.round((e.detail.totalProgress || 0) * 100);
+          bar.firstElementChild.style.width = p + "%";
+          bar.setAttribute("aria-valuenow", String(p));
+          bar.classList.toggle("is-done", p >= 100);
+        });
+
+        var viewButtons = document.querySelectorAll(".x-views button");
+        viewButtons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (!mv) return;
+            mv.autoRotate = false;
+            mv.setAttribute("camera-orbit", b.getAttribute("data-orbit"));
+            viewButtons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+          });
+        });
+
+        var box = document.getElementById("lightbox");
+        var stage = document.getElementById("lightbox-stage");
+        function close() { if (box.open) box.close(); }
+        document.querySelectorAll(".x-shot button, .x-sheet button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var img = b.querySelector("img").cloneNode(true);
+            img.removeAttribute("loading");
+            stage.innerHTML = "";
+            stage.appendChild(img);
+            if (typeof box.showModal === "function") box.showModal();
+            else box.setAttribute("open", "");
+          });
+        });
+        box.querySelector(".x-lightbox__close").addEventListener("click", close);
+        stage.addEventListener("click", function (e) { if (e.target === stage) close(); });
+        box.addEventListener("close", function () { stage.innerHTML = ""; });
+      })();
+    </script>
+  </body>
+</html>
