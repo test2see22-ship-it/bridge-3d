@@ -69,6 +69,9 @@
       .x-fallback { margin: 0; }
       .x-fallback img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-xl); background: var(--fill-tertiary); }
       .x-fallback figcaption { font: var(--type-small); color: var(--text-secondary); padding: 8px 4px 0; text-align: center; }
+      .x-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .x-parts button { font: var(--type-label); padding: 10px 6px; border-radius: var(--r-pill); border: 1px solid var(--stroke-secondary); background: var(--fill-tertiary); color: var(--text-primary); cursor: pointer; }
+      .x-parts button[aria-pressed="true"] { background: #e08a1e; color: #fff; border-color: #e08a1e; }
       .x-hint { font: var(--type-small); color: var(--text-secondary); margin: 0; text-align: center; }
       .x-views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
       .x-views button {
@@ -141,14 +144,18 @@
             <h1>پل عابر پیاده مدرن — مدل سه‌بعدی</h1>
             <p>طرح پیشنهادی برای بررسی مسئولان شهرداری</p>
           </div>
-          <model-viewer dir="ltr"
+          <model-viewer
             id="bridge" dir="ltr"
-            src="bridge.glb"
+            src="bridge_web.glb"
             camera-controls
             touch-action="pan-y"
-            auto-rotate
-            auto-rotate-delay="3000"
-            shadow-intensity="1"
+            shadow-intensity="0"
+            min-camera-orbit="auto 0deg 0.6m"
+            max-camera-orbit="auto 180deg 160m"
+            min-field-of-view="4deg"
+            max-field-of-view="70deg"
+            interpolation-decay="90"
+            tone-mapping="neutral"
             exposure="1"
             environment-image="neutral"
             ar
@@ -165,12 +172,26 @@
             <img src="isometric.jpg" alt="نمای ایزومتریک پل عابر پیاده" />
             <figcaption>این مرورگر نمایش سه‌بعدی را پشتیبانی نمی‌کند؛ نمای ایزومتریک مدل.</figcaption>
           </figure>
-          <p class="x-hint">با یک انگشت بچرخانید، با دو انگشت بزرگنمایی کنید.</p>
+          <p class="x-hint">با یک انگشت بچرخانید، با دو انگشت زوم کنید، با دو انگشت بکشید تا جابجا شود. روی هر نقطه دوبار ضربه بزنید تا روی همان‌جا زوم شود.</p>
           <div class="x-views" role="group" aria-label="زاویهٔ دید">
             <button type="button" data-orbit="0deg 85deg auto" aria-pressed="false">نمای روبرو</button>
             <button type="button" data-orbit="90deg 85deg auto" aria-pressed="false">نمای کنار</button>
             <button type="button" data-orbit="0deg 0deg auto" aria-pressed="false">نمای بالا</button>
             <button type="button" data-orbit="35deg 70deg auto" aria-pressed="true">سه‌بعدی</button>
+          </div>
+          <div class="x-parts-wrap">
+            <p class="x-hint" style="text-align:start;margin-bottom:6px">اجزای پل — برای دیدن هر قطعه روی آن بزنید:</p>
+            <div class="x-parts" role="group" aria-label="اجزای پل">
+            <button type="button" data-part="piers" aria-pressed="false">ستون‌ها و پایه‌ها</button>
+            <button type="button" data-part="deck" aria-pressed="false">عرشه و نرده‌ها</button>
+            <button type="button" data-part="arches" aria-pressed="false">قوس‌های نورانی</button>
+            <button type="button" data-part="tower_w" aria-pressed="false">آسانسور غربی</button>
+            <button type="button" data-part="tower_e" aria-pressed="false">آسانسور شرقی</button>
+            <button type="button" data-part="stair_w" aria-pressed="false">پله غربی</button>
+            <button type="button" data-part="stair_e" aria-pressed="false">پله شرقی</button>
+            <button type="button" data-part="planters" aria-pressed="false">گلدان‌ها و فضای سبز</button>
+            <button type="button" data-part="all" aria-pressed="true">کل پل</button>
+            </div>
           </div>
         </section>
 
@@ -268,9 +289,6 @@
       <footer class="foot">
         <p>طرح مفهومی؛ ابعاد نهایی پس از محاسبات سازه‌ای تأیید می‌شود.</p>
         <nav aria-label="بازگشت به بخش‌ها" data-auto></nav>
-        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"
-          ><span class="hark-mark"></span><span>built by hark</span></a
-        >
       </footer>
     </div>
 
@@ -315,11 +333,60 @@
           bar.classList.toggle("is-done", p >= 100);
         });
 
+
+        var PARTS = {"deck": {"center": [0.0, 6.2, -0.0], "size": 16.46}, "piers": {"center": [0.0, 2.51, -0.0], "size": 16.3}, "arches": {"center": [0.0, 6.88, -0.0], "size": 16.55}, "tower_w": {"center": [-9.9, 4.17, 1.2], "size": 8.55}, "tower_e": {"center": [9.9, 4.17, 1.2], "size": 8.55}, "stair_w": {"center": [-16.04, 3.42, -1.3], "size": 15.73}, "stair_e": {"center": [16.04, 3.42, -1.3], "size": 15.73}, "planters": {"center": [0.0, 6.04, -0.0], "size": 15.2}, "ground": {"center": [0.0, 0.08, -0.0], "size": 44.0}};
+        if (window.customElements && customElements.get("model-viewer")) { try { customElements.get("model-viewer").minimumRenderScale = 0.5; } catch (e) {} }
+        var orig = null;
+        function cache() {
+          if (orig || !mv || !mv.model) return;
+          orig = mv.model.materials.map(function (m) { return m.emissiveFactor.slice(); });
+        }
+        if (mv) mv.addEventListener("load", cache);
+        function highlight(part) {
+          cache(); if (!orig) return;
+          mv.model.materials.forEach(function (m, i) {
+            if (part !== "all" && m.name.indexOf(part + "__") === 0) m.setEmissiveFactor([0.7, 0.33, 0.03]);
+            else m.setEmissiveFactor(orig[i]);
+          });
+        }
+        var partButtons = document.querySelectorAll(".x-parts button");
+        partButtons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (!mv) return;
+            var k = b.getAttribute("data-part");
+            if (k === "all") { mv.cameraTarget = "auto auto auto"; mv.cameraOrbit = "35deg 70deg auto"; mv.fieldOfView = "auto"; }
+            else {
+              var p = PARTS[k];
+              mv.cameraTarget = p.center[0] + "m " + p.center[1] + "m " + p.center[2] + "m";
+              var th = k.indexOf("_w") > 0 ? "-55deg" : (k.indexOf("_e") > 0 ? "55deg" : "25deg");
+              mv.cameraOrbit = th + " 70deg " + Math.max(6, p.size * 2.0).toFixed(1) + "m";
+              mv.fieldOfView = "auto";
+            }
+            highlight(k);
+            partButtons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+            mv.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+        var lastTap = 0, lx = 0, ly = 0;
+        if (mv) mv.addEventListener("pointerup", function (e) {
+          if (e.pointerType !== "touch") return;
+          var now = Date.now();
+          if (now - lastTap < 320 && Math.abs(e.clientX - lx) < 30 && Math.abs(e.clientY - ly) < 30) { zoomAt(e); lastTap = 0; }
+          else { lastTap = now; lx = e.clientX; ly = e.clientY; }
+        });
+        if (mv) mv.addEventListener("dblclick", zoomAt);
+        function zoomAt(e) {
+          var hit = mv.positionAndNormalFromPoint(e.clientX, e.clientY);
+          if (!hit) return;
+          var o = mv.getCameraOrbit();
+          mv.cameraTarget = hit.position.x + "m " + hit.position.y + "m " + hit.position.z + "m";
+          mv.cameraOrbit = o.theta + "rad " + o.phi + "rad " + Math.max(1, o.radius * 0.35) + "m";
+        }
         var viewButtons = document.querySelectorAll(".x-views button");
         viewButtons.forEach(function (b) {
           b.addEventListener("click", function () {
             if (!mv) return;
-            mv.autoRotate = false;
+            mv.cameraTarget = "auto auto auto";
             mv.setAttribute("camera-orbit", b.getAttribute("data-orbit"));
             viewButtons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
           });
